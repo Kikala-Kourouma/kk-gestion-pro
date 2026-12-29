@@ -1,0 +1,10 @@
+KK GESTION PRO — PACK DE TEST D1
+
+Contenu : interface, bouton Synchroniser, Worker API D1. Le stockage local du téléphone reste la base de travail. La synchronisation est manuelle.
+
+IMPORTANT — TEST UNIQUEMENT
+L’API actuelle ne possède pas de véritable authentification par utilisateur ou boutique. Le contrôle CORS ne protège pas les données. Ne pas utiliser avec de vraies données commerciales et ne pas commercialiser cette version.
+
+Synchroniser : vérifie le serveur et lit D1. Si une sauvegarde distante existe, OK la charge sur le téléphone ; Annuler conserve les données locales et en envoie une copie vers D1. Si aucune sauvegarde distante n’existe, les données locales sont envoyées. Exporter reste disponible.
+
+La création du ZIP n’a transféré aucune donnée et n’a effectué aucun déploiement Cloudflare. Avant production : authentification réelle, isolation des boutiques, rôles et abonnements.
