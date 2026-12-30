@@ -1,0 +1,8 @@
+name = "kk-gestion-pro-api"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kk-gestion-pro"
+database_id = "936fbc98-9ae6-4eee-bc5e-dc0fdb566220"
