@@ -1,10 +1,11 @@
-KK GESTION PRO — PACK DE TEST D1
+KK GESTION PRO — écran de test indépendant
+Fichiers : connexion.html, connexion.css, connexion.js.
+API : https://kk-gestion-pro-api.bombakikala.workers.dev
 
-Contenu : interface, bouton Synchroniser, Worker API D1. Le stockage local du téléphone reste la base de travail. La synchronisation est manuelle.
+Vérifications visibles dans worker.js :
+- inscription et connexion envoient phone et password ;
+- numéro : +224 suivi de 9 chiffres ;
+- mot de passe : au moins 10 caractères ;
+- inscription : création automatique d'une boutique.
 
-IMPORTANT — TEST UNIQUEMENT
-L’API actuelle ne possède pas de véritable authentification par utilisateur ou boutique. Le contrôle CORS ne protège pas les données. Ne pas utiliser avec de vraies données commerciales et ne pas commercialiser cette version.
-
-Synchroniser : vérifie le serveur et lit D1. Si une sauvegarde distante existe, OK la charge sur le téléphone ; Annuler conserve les données locales et en envoie une copie vers D1. Si aucune sauvegarde distante n’existe, les données locales sont envoyées. Exporter reste disponible.
-
-La création du ZIP n’a transféré aucune donnée et n’a effectué aucun déploiement Cloudflare. Avant production : authentification réelle, isolation des boutiques, rôles et abonnements.
+IMPORTANT : le Worker autorise actuellement l'origine de l'ancienne application uniquement. Une page hébergée à une autre adresse peut être bloquée par CORS. N'utilisez pas votre mot de passe habituel. Le tableau de bord et les modules métier ne sont pas inclus.
