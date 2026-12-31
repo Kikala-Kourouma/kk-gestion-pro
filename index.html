@@ -1,10 +1,53 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5520a8"><title>KK GESTION PRO</title><link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="brand"><b>KK</b><span><strong>KK GESTION PRO</strong><small>Gestion commerciale</small></span></div><div class="header-actions"><button id="syncBtn" type="button">Synchroniser</button><button id="exportBtn" type="button">Exporter</button></div></header>
-<main><section class="hero"><p>ESPACE DE GESTION</p><h1>Votre commerce, bien organisé.</h1><span>Gérez plusieurs activités au même endroit.</span><div class="currency">Monnaie : <b>GNF</b></div><div id="syncStatus" class="sync-status">Synchronisation : non vérifiée</div></section>
-<nav><button class="tab active" data-view="dashboard">Accueil</button><button class="tab" data-view="products">Produits</button><button class="tab" data-view="clients">Clients</button><button class="tab" data-view="sales">Ventes</button><button class="tab" data-view="expenses">Dépenses</button></nav>
-<section id="dashboard" class="view active"><div class="head"><h2>Tableau de bord</h2><small id="today"></small></div><div class="stats"><article><span>Chiffre d'affaires</span><b id="revenue">0 GNF</b></article><article><span>Dépenses</span><b id="expenseTotal">0 GNF</b></article><article><span>Bénéfice estimé</span><b id="profit">0 GNF</b></article><article><span>Stock total</span><b id="stockCount">0</b></article></div><div class="panel"><h3>Activité récente</h3><div id="recent" class="empty">Aucune activité.</div></div><p class="warning"><b>Mode test :</b> les données restent enregistrées sur cet appareil. « Synchroniser » envoie une copie vers le serveur D1. N’utilise pas encore de vraies données commerciales : la connexion n’est pas protégée par un compte utilisateur.</p></section>
-<section id="products" class="view"><div class="head"><h2>Produits et stock</h2><button class="primary" id="addProduct">+ Ajouter</button></div><input id="productSearch" placeholder="Rechercher un produit"><select id="commerceFilter"><option value="">Tous les commerces</option></select><div id="productList" class="list empty">Aucun produit.</div></section>
-<section id="clients" class="view"><div class="head"><h2>Clients</h2><button class="primary" id="addClient">+ Ajouter</button></div><input id="clientSearch" placeholder="Rechercher un client"><div id="clientList" class="list empty">Aucun client.</div></section>
-<section id="sales" class="view"><div class="head"><h2>Ventes</h2><button class="primary" id="addSale">+ Nouvelle vente</button></div><div id="salesList" class="list empty">Aucune vente.</div></section>
-<section id="expenses" class="view"><div class="head"><h2>Dépenses</h2><button class="primary" id="addExpense">+ Ajouter</button></div><div id="expenseList" class="list empty">Aucune dépense.</div></section><footer>KK GESTION PRO · Version 1.0 · GNF</footer></main>
-<dialog id="dlg"><form id="form" method="dialog"><div class="head"><h3 id="dlgTitle"></h3><button type="button" id="close">×</button></div><div id="fields"></div><div class="actions"><button type="button" id="cancel">Annuler</button><button class="primary">Enregistrer</button></div></form></dialog><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6d28d9">
+  <title>KK GESTION PRO</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app" class="shell">
+    <section id="auth-screen" class="auth-wrap">
+      <div class="brand"><div class="logo">KK</div><div><strong>KK GESTION PRO</strong><small>La gestion simple de vos commerces</small></div></div>
+      <div class="panel">
+        <div class="tabs">
+          <button id="tab-login" class="tab active" type="button">Connexion</button>
+          <button id="tab-register" class="tab" type="button">Créer un compte</button>
+        </div>
+        <h1 id="auth-title">Bienvenue !</h1>
+        <p id="auth-subtitle" class="muted">Connectez-vous à votre espace commerçant.</p>
+        <form id="auth-form">
+          <label for="phone">Numéro de téléphone</label>
+          <div class="phone"><b>+224</b><input id="phone" inputmode="numeric" autocomplete="tel-national" maxlength="9" placeholder="6XXXXXXXX" required></div>
+          <label for="password">Mot de passe</label>
+          <input id="password" type="password" minlength="10" autocomplete="current-password" placeholder="Au moins 10 caractères" required>
+          <button id="submit" class="primary" type="submit">Se connecter</button>
+          <p id="message" class="message" role="status"></p>
+        </form>
+        <p class="notice">Version de test : utilisez un numéro et un mot de passe de test. Ne réutilisez pas votre mot de passe habituel.</p>
+      </div>
+      <footer>KK GESTION PRO · Guinée · GNF</footer>
+    </section>
+
+    <section id="home-screen" class="hidden">
+      <header class="topbar">
+        <div class="brand"><div class="logo">KK</div><div><strong>KK GESTION PRO</strong><small>Espace commerçant</small></div></div>
+        <button id="logout" class="secondary" type="button">Déconnexion</button>
+      </header>
+      <div class="content">
+        <div class="welcome"><div><p class="eyebrow">TABLEAU DE BORD</p><h1>Mes boutiques</h1><p class="muted">Vos espaces de gestion enregistrés dans le cloud.</p></div></div>
+        <form id="shop-form" class="shop-create">
+          <label for="shop-name">Créer une boutique</label>
+          <div class="inline"><input id="shop-name" maxlength="80" placeholder="Ex. KK DIGITAL STORE" required><button class="primary" type="submit">Ajouter</button></div>
+        </form>
+        <div id="shops" class="shops"></div>
+        <p id="home-message" class="message" role="status"></p>
+        <p class="notice">Cette version de test vérifie la connexion et l’enregistrement des boutiques. Les modules de ventes, stocks, dettes et reçus seront ajoutés et testés ensuite.</p>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

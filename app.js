@@ -1,9 +1,139 @@
-const K="kk_gp_v1",S=JSON.parse(localStorage.getItem(K)||'{"products":[],"clients":[],"sales":[],"expenses":[]}'),$=x=>document.getElementById(x),fmt=n=>new Intl.NumberFormat("fr-FR").format(+n||0)+" GNF",safe=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));function save(){localStorage.setItem(K,JSON.stringify(S));render()}function view(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===v))}document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>view(b.dataset.view));$("today").textContent=new Date().toLocaleDateString("fr-FR");function field(label,name,placeholder="",type="text",req=true){return `<div class="field"><label>${label}</label><input name="${name}" type="${type}" placeholder="${placeholder}" ${req?"required":""}></div>`}function select(label,name,items){return `<div class="field"><label>${label}</label><select name="${name}">${items.map(x=>`<option value="${safe(x.v)}">${safe(x.t)}</option>`).join("")}</select></div>`}function form(title,html,fn){$("dlgTitle").textContent=title;$("fields").innerHTML=html;$("dlg").showModal();$("form").onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)));$("dlg").close();e.target.reset();save()}}$("close").onclick=$("cancel").onclick=()=>$("dlg").close();function sum(a,k){return a.reduce((t,x)=>t+(+x[k]||0),0)}function render(){$("revenue").textContent=fmt(sum(S.sales,"total"));$("expenseTotal").textContent=fmt(sum(S.expenses,"amount"));$("profit").textContent=fmt(sum(S.sales,"total")-sum(S.sales,"cost")-sum(S.expenses,"amount"));$("stockCount").textContent=S.products.reduce((t,p)=>t+(+p.qty||0),0);$("productList").innerHTML=S.products.length?S.products.map((p,i)=>`<div class="item"><div><b>${safe(p.name)}</b><small>${safe(p.commerce)} · Stock : ${p.qty}</small><small>Achat : ${fmt(p.buy)} · Vente : ${fmt(p.sell)}</small><button class="tiny" onclick="del('products',${i})">Supprimer</button></div></div>`).join(""):"Aucun produit."; $("clientList").innerHTML=S.clients.length?S.clients.map((c,i)=>`<div class="item"><div><b>${safe(c.name)}</b><small>${safe(c.phone)}</small><button class="tiny" onclick="del('clients',${i})">Supprimer</button></div></div>`).join(""):"Aucun client."; $("salesList").innerHTML=S.sales.length?S.sales.slice().reverse().map(s=>`<div class="item"><div><b>${safe(s.product)} × ${s.qty}</b><small>${safe(s.client||"Client comptant")} · ${s.date}</small></div><b>${fmt(s.total)}</b></div>`).join(""):"Aucune vente."; $("expenseList").innerHTML=S.expenses.length?S.expenses.slice().reverse().map((e,i)=>`<div class="item"><div><b>${safe(e.label)}</b><small>${e.date}</small></div><b>${fmt(e.amount)}<br><button class="tiny" onclick="del('expenses',${S.expenses.length-1-i})">Supprimer</button></b></div>`).join(""):"Aucune dépense.";let recent=[...S.sales.map(x=>({t:"Vente : "+x.product,n:x.total})),...S.expenses.map(x=>({t:"Dépense : "+x.label,n:-x.amount}))].slice(-5).reverse();$("recent").innerHTML=recent.length?recent.map(x=>`<div class="item">${safe(x.t)}<b>${x.n<0?"−":""}${fmt(Math.abs(x.n))}</b></div>`).join(""):"Aucune activité.";let f=$("commerceFilter"),old=f.value,names=[...new Set(S.products.map(p=>p.commerce))];f.innerHTML='<option value="">Tous les commerces</option>'+names.map(n=>`<option>${safe(n)}</option>`).join("");f.value=old}window.del=(k,i)=>{if(confirm("Supprimer cet élément ?")){S[k].splice(i,1);save()}};$("addProduct").onclick=()=>form("Ajouter un produit",field("Nom du produit","name","Ex. Téléphone")+field("Type de commerce","commerce","Ex. Électronique, vêtements")+field("Quantité","qty","0","number")+field("Prix d'achat (GNF)","buy","0","number")+field("Prix de vente (GNF)","sell","0","number"),d=>S.products.push({...d,qty:+d.qty,buy:+d.buy,sell:+d.sell}));$("addClient").onclick=()=>form("Ajouter un client",field("Nom","name","Nom complet")+field("Téléphone","phone","628000000","tel"),d=>S.clients.push(d));$("addSale").onclick=()=>{if(!S.products.length)return alert("Ajoute d'abord un produit.");form("Nouvelle vente",select("Produit","p",S.products.map((p,i)=>({v:i,t:p.name+" (stock "+p.qty+")"})))+select("Client","client",[{v:"",t:"Client comptant"},...S.clients.map(c=>({v:c.name,t:c.name}))])+field("Quantité","qty","1","number")+field("Prix de vente unitaire (GNF)","price","0","number"),d=>{let p=S.products[+d.p],q=+d.qty;if(q<1||q>p.qty)return alert("Stock insuffisant ou quantité invalide.");p.qty-=q;S.sales.push({product:p.name,qty:q,client:d.client,total:q*+d.price,cost:q*p.buy,date:new Date().toLocaleDateString("fr-FR")})})};$("addExpense").onclick=()=>form("Ajouter une dépense",field("Libellé","label","Transport")+field("Montant (GNF)","amount","0","number"),d=>S.expenses.push({...d,amount:+d.amount,date:new Date().toLocaleDateString("fr-FR")}));$("exportBtn").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.href=u;a.download="kk-gestion-pro-sauvegarde.json";a.click();URL.revokeObjectURL(u)};$("productSearch").oninput=()=>{let q=$("productSearch").value.toLowerCase(),f=$("commerceFilter").value;document.querySelectorAll("#productList .item").forEach(x=>x.hidden=!(x.textContent.toLowerCase().includes(q)&&(!f||x.textContent.includes(f))))};$("commerceFilter").onchange=()=>$("productSearch").dispatchEvent(new Event("input"));$("clientSearch").oninput=()=>{let q=$("clientSearch").value.toLowerCase();document.querySelectorAll("#clientList .item").forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q))};render();
+const API = "https://kk-gestion-pro-api.bombakikala.workers.dev";
+const $ = id => document.getElementById(id);
+let mode = "login";
+let token = "";
+let shops = [];
 
-// Synchronisation D1 — prototype de test uniquement.
-const API_URL = "https://kk-gestion-pro-api.bombakikala.workers.dev";
-const syncStatus = $("syncStatus");
-function setSyncStatus(message, error=false) { if (!syncStatus) return; syncStatus.textContent = "Synchronisation : " + message; syncStatus.classList.toggle("error", !!error); }
-async function checkApi() { try { const r=await fetch(API_URL+"/api/health"); if(!r.ok) throw new Error(); const j=await r.json(); setSyncStatus(j.ok?"serveur accessible":"serveur à vérifier"); } catch(e) { setSyncStatus("serveur non accessible",true); } }
-async function syncNow() { const btn=$("syncBtn"); btn.disabled=true; setSyncStatus("connexion en cours…"); try { const response=await fetch(API_URL+"/api/state"); if(!response.ok) throw new Error(); const remote=await response.json(); if(remote.state) { const choice=confirm("Une sauvegarde existe déjà sur le serveur. OK = charger les données du serveur sur ce téléphone. Annuler = conserver les données de ce téléphone et envoyer leur copie au serveur."); if(choice) { for(const k of ["products","clients","sales","expenses"]) S[k]=Array.isArray(remote.state[k])?remote.state[k]:[]; localStorage.setItem(K,JSON.stringify(S)); render(); setSyncStatus("données du serveur chargées"); return; } } const put=await fetch(API_URL+"/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:S})}); if(!put.ok) throw new Error(); setSyncStatus("copie envoyée au serveur"); } catch(e) { setSyncStatus("échec — données locales conservées",true); alert("La synchronisation a échoué. Les données de ce téléphone sont conservées. Vérifie le déploiement du Worker API."); } finally { btn.disabled=false; } }
-$("syncBtn").addEventListener("click",syncNow); checkApi();
+function setMode(next) {
+  mode = next;
+  $("tab-login").classList.toggle("active", mode === "login");
+  $("tab-register").classList.toggle("active", mode === "register");
+  $("auth-title").textContent = mode === "login" ? "Bienvenue !" : "Créer votre espace";
+  $("auth-subtitle").textContent = mode === "login"
+    ? "Connectez-vous à votre espace commerçant."
+    : "Créez votre compte commerçant. Une boutique sera créée automatiquement.";
+  $("submit").textContent = mode === "login" ? "Se connecter" : "Créer mon compte";
+  $("password").value = "";
+  $("message").textContent = "";
+  $("message").className = "message";
+}
+
+$("tab-login").addEventListener("click", () => setMode("login"));
+$("tab-register").addEventListener("click", () => setMode("register"));
+
+async function request(path, options = {}) {
+  const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+  if (token) headers.Authorization = "Bearer " + token;
+  const response = await fetch(API + path, {...options, headers});
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok) throw new Error(data.error || "Erreur de communication avec le serveur.");
+  return data;
+}
+
+$("auth-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const digits = $("phone").value.replace(/\D/g, "");
+  const password = $("password").value;
+  const msg = $("message");
+  if (!/^\d{9}$/.test(digits)) {
+    msg.textContent = "Entrez les 9 chiffres après +224.";
+    msg.className = "message error";
+    return;
+  }
+  if (password.length < 10) {
+    msg.textContent = "Le mot de passe doit contenir au moins 10 caractères.";
+    msg.className = "message error";
+    return;
+  }
+  $("submit").disabled = true;
+  msg.textContent = "Connexion au serveur…";
+  msg.className = "message";
+  try {
+    const path = mode === "login" ? "/api/login" : "/api/register";
+    const data = await request(path, {
+      method:"POST",
+      body:JSON.stringify({phone:"+224" + digits, password, shopName:"KK DIGITAL STORE"})
+    });
+    token = data.token;
+    if (!token) throw new Error("Le serveur n’a pas renvoyé de session.");
+    shops = data.shops || [];
+    $("auth-screen").classList.add("hidden");
+    $("home-screen").classList.remove("hidden");
+    await loadShops();
+  } catch (error) {
+    msg.textContent = error.message + (error instanceof TypeError ? " Vérifiez la connexion et le réglage CORS du Worker API." : "");
+    msg.className = "message error";
+  } finally {
+    $("submit").disabled = false;
+  }
+});
+
+async function loadShops() {
+  try {
+    const data = await request("/api/shops");
+    shops = data.shops || shops;
+    renderShops();
+  } catch (error) {
+    $("home-message").textContent = error.message;
+    $("home-message").className = "message error";
+  }
+}
+
+function renderShops() {
+  const host = $("shops");
+  host.replaceChildren();
+  if (!shops.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Aucune boutique pour le moment.";
+    host.append(p);
+    return;
+  }
+  for (const shop of shops) {
+    const card = document.createElement("article");
+    card.className = "shop-card";
+    const icon = document.createElement("div");
+    icon.className = "shop-icon";
+    icon.textContent = "🏪";
+    const body = document.createElement("div");
+    const title = document.createElement("h2");
+    title.textContent = shop.name || "Ma boutique";
+    const detail = document.createElement("p");
+    detail.textContent = "Boutique enregistrée";
+    body.append(title, detail);
+    card.append(icon, body);
+    host.append(card);
+  }
+}
+
+$("shop-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const name = $("shop-name").value.trim();
+  if (!name) return;
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const data = await request("/api/shops", {method:"POST", body:JSON.stringify({name})});
+    shops.push(data.shop);
+    $("shop-name").value = "";
+    renderShops();
+    $("home-message").textContent = "Boutique ajoutée.";
+    $("home-message").className = "message success";
+  } catch (error) {
+    $("home-message").textContent = error.message;
+    $("home-message").className = "message error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  try { await request("/api/logout", {method:"POST", body:"{}"}); } catch {}
+  token = "";
+  shops = [];
+  $("home-screen").classList.add("hidden");
+  $("auth-screen").classList.remove("hidden");
+  $("password").value = "";
+  setMode("login");
+});
