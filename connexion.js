@@ -1,7 +1,7 @@
 const API="https://kk-gestion-pro-api.bombakikala.workers.dev";let mode="login";const $=id=>document.getElementById(id);
 function setMode(next){mode=next;$("tab-login").classList.toggle("active",mode==="login");$("tab-register").classList.toggle("active",mode==="register");$("form-title").textContent=mode==="login"?"Bienvenue !":"Créer votre espace";$("form-help").textContent=mode==="login"?"Connectez-vous à votre espace commerçant.":"Créez votre compte commerçant. Une boutique sera créée automatiquement.";$("submit").textContent=mode==="login"?"Se connecter":"Créer mon compte";$("password").autocomplete=mode==="login"?"current-password":"new-password";$("message").textContent="";$("message").className="message";}
 $("tab-login").addEventListener("click",()=>setMode("login"));$("tab-register").addEventListener("click",()=>setMode("register"));
-$("auth-form").addEventListener("submit",async e=>{e.preventDefault();const phone="+224"+$("phone").value.replace(/\\D/g,"");const password=$("password").value;const msg=$("message");
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();const phone="+224"+$("phone").value.replace(/\D/g,"");const password=$("password").value;const msg=$("message");
 /^\+224\d{9}$/.test(phone)){msg.textContent="Entrez les 9 chiffres après +224.";msg.className="message error";return;}
 if(password.length<10){msg.textContent="Le mot de passe doit contenir au moins 10 caractères.";msg.className="message error";return;}
 $("submit").disabled=true;msg.textContent="Connexion au serveur…";msg.className="message";
